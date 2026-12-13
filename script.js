@@ -1,7 +1,7 @@
 /* ============================================================
    ryuk0x01 — portfolio interactions
-   Theme, command palette, nav, reveals, scrollspy, progress,
-   code copy, TOC highlighting, copy-email, year.
+   Theme, command palette, nav, reveals, scrollspy,
+   copy-email, year.
    ============================================================ */
 
 (() => {
@@ -92,11 +92,6 @@
     });
   }
 
-  /* ---------- Current page marker ---------- */
-  document.querySelectorAll(".nav__link.is-current").forEach((link) => {
-    link.setAttribute("aria-current", "page");
-  });
-
   /* ---------- Reveal on scroll ---------- */
   const revealEls = Array.from(document.querySelectorAll(".reveal"));
 
@@ -156,124 +151,6 @@
     }
   }
 
-  /* ---------- Reading progress ---------- */
-  const progressBar = document.getElementById("progressBar");
-  const article = document.querySelector(".doc__body");
-
-  if (progressBar && article) {
-    let ticking = false;
-
-    const updateProgress = () => {
-      ticking = false;
-      const rect = article.getBoundingClientRect();
-      const start = window.scrollY + rect.top - 120;
-      const total = article.offsetHeight - window.innerHeight + 200;
-      const value = total > 0 ? (window.scrollY - start) / total : 0;
-      progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, value))})`;
-    };
-
-    const requestProgress = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(updateProgress);
-    };
-
-    updateProgress();
-    window.addEventListener("scroll", requestProgress, { passive: true });
-    window.addEventListener("resize", requestProgress);
-  }
-
-  /* ---------- Table of contents highlighting ---------- */
-  const tocLinks = Array.from(document.querySelectorAll(".toc__list a"));
-  const headings = Array.from(document.querySelectorAll(".prose h2[id], .prose h3[id]"));
-
-  if (tocLinks.length && headings.length) {
-    const tocMap = new Map();
-
-    tocLinks.forEach((link) => {
-      const href = link.getAttribute("href") || "";
-      if (!href.startsWith("#")) return;
-      const id = href.slice(1);
-      if (!tocMap.has(id)) tocMap.set(id, []);
-      tocMap.get(id).push(link);
-    });
-
-    // Headings without a matching TOC entry (e.g. unlisted h3s) must not clear
-    // the highlight — fall back to the last heading that does have one.
-    const tocHeadingIds = new Set(tocMap.keys());
-    const tocHeadings = headings.filter((heading) => tocHeadingIds.has(heading.id));
-
-    let tocTicking = false;
-
-    const updateToc = () => {
-      tocTicking = false;
-      if (!tocHeadings.length) return;
-
-      let current = tocHeadings[0].id;
-
-      for (const heading of tocHeadings) {
-        if (heading.getBoundingClientRect().top <= 150) current = heading.id;
-        else break;
-      }
-
-      tocLinks.forEach((link) => link.classList.remove("is-active"));
-      (tocMap.get(current) || []).forEach((link) => link.classList.add("is-active"));
-    };
-
-    const requestToc = () => {
-      if (tocTicking) return;
-      tocTicking = true;
-      window.requestAnimationFrame(updateToc);
-    };
-
-    updateToc();
-    window.addEventListener("scroll", requestToc, { passive: true });
-    window.addEventListener("resize", requestToc);
-  }
-
-  /* ---------- Copy code blocks ---------- */
-  const copyText = async (text) => {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-
-    const temp = document.createElement("textarea");
-    temp.value = text;
-    temp.setAttribute("readonly", "");
-    temp.style.position = "fixed";
-    temp.style.top = "-9999px";
-    body.appendChild(temp);
-    temp.select();
-    const ok = document.execCommand("copy");
-    body.removeChild(temp);
-    if (!ok) throw new Error("copy-failed");
-    return true;
-  };
-
-  document.addEventListener("click", async (event) => {
-    const button = event.target.closest("[data-copy]");
-    if (!button) return;
-
-    const block = button.closest(".code-block");
-    const code = block && block.querySelector("pre code");
-    if (!code) return;
-
-    const original = button.textContent;
-    try {
-      await copyText(code.textContent);
-      button.textContent = "Copied";
-      button.classList.add("is-copied");
-    } catch (err) {
-      button.textContent = "Press ⌘C";
-    }
-
-    window.setTimeout(() => {
-      button.textContent = original;
-      button.classList.remove("is-copied");
-    }, 1800);
-  });
-
   /* ---------- Command palette ---------- */
 
   const palette = document.createElement("div");
@@ -291,7 +168,7 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-3.6-3.6"></path>
         </svg>
-        <input class="palette__input" id="paletteInput" type="text" placeholder="Search sections, writeups, projects…" autocomplete="off" spellcheck="false" aria-label="Search" />
+        <input class="palette__input" id="paletteInput" type="text" placeholder="Search sections, links, writeups…" autocomplete="off" spellcheck="false" aria-label="Search" />
         <span class="palette__esc">Esc</span>
       </div>
       <div class="palette__results" id="paletteResults"></div>
@@ -309,7 +186,6 @@
   const paletteOpeners = Array.from(document.querySelectorAll("[data-palette-open]"));
 
   const sectionHref = (id) => (siteRoot ? `${siteRoot}index.html#${id}` : `#${id}`);
-  const pageHref = (path) => `${siteRoot}${path}`;
 
   const paletteGroups = [
     {
@@ -317,46 +193,15 @@
       items: [
         { title: "About", meta: "Section", href: sectionHref("about") },
         { title: "Expertise", meta: "Section", href: sectionHref("expertise") },
-        { title: "Selected work", meta: "Section", href: sectionHref("work") },
+        { title: "Write-ups", meta: "Section", href: sectionHref("writeups") },
         { title: "Contact", meta: "Section", href: sectionHref("contact") },
       ],
     },
     {
-      label: "Pages",
+      label: "Write-ups",
       items: [
-        { title: "Home", meta: "Page", href: siteRoot ? `${siteRoot}index.html` : "#home" },
-        { title: "All writeups", meta: "Page", href: pageHref("writeups/") },
-      ],
-    },
-    {
-      label: "Writeups",
-      items: [
-        {
-          title: "Halloween Store — Race Condition",
-          meta: "CTF",
-          href: pageHref("writeups/halloween-store/"),
-        },
-        {
-          title: "IDOR Methodology",
-          meta: "Web",
-          href: pageHref("writeups/idor-methodology/"),
-        },
-        {
-          title: "LeakyJar — CSRF on the Share Endpoint",
-          meta: "CTF",
-          href: pageHref("writeups/leaky-jar/"),
-        },
-      ],
-    },
-    {
-      label: "Projects",
-      items: [
-        { title: "Defuse", meta: "GitHub", href: "https://github.com/Ryuk0x01/defuse", external: true },
-        { title: "VulnHunter", meta: "GitHub", href: "https://github.com/Ryuk0x01/vuln-hunter", external: true },
-        { title: "OSINT Master", meta: "GitHub", href: "https://github.com/Ryuk0x01/osint-master", external: true },
-        { title: "Image Inspector", meta: "GitHub", href: "https://github.com/Ryuk0x01/image-inspector", external: true },
-        { title: "0-shell", meta: "GitHub", href: "https://github.com/Ryuk0x01/0-shell", external: true },
-        { title: "Java HTTP Server", meta: "GitHub", href: "https://github.com/Ryuk0x01/java-localserver", external: true },
+        { title: "Halloween Store — Race Condition", meta: "CTF", href: "https://ryuk0x01.netlify.app/posts/Halloween-Store-Write-up/", external: true },
+        { title: "LeakyJar — CSRF on the Share Endpoint", meta: "CTF", href: "https://ryuk0x01.netlify.app/posts/intigriti-leakyjar-writeup/", external: true },
       ],
     },
     {
@@ -513,6 +358,23 @@
   });
 
   /* ---------- Copy email ---------- */
+  const copyText = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    temp.setAttribute("readonly", "");
+    temp.style.position = "fixed";
+    temp.style.top = "-9999px";
+    body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    body.removeChild(temp);
+  };
+
   const copyBtn = document.getElementById("copyEmail");
   const copyLabel = document.getElementById("copyEmailText");
   const defaultLabel = copyLabel ? copyLabel.textContent : "Copy address";
