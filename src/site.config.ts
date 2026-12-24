@@ -4,7 +4,7 @@ const config: SiteConfig = {
   // Absolute URL to the root of your published site, used for generating links and sitemaps.
   site: 'https://ryuk0x01.github.io',
   // The name of your site, used in the title and for SEO.
-  title: 'ryuk0x01',
+  title: 'Ryuk ツ',
   // The description of your site, used for SEO and RSS feed.
   description:
     'Personal portfolio and technical blog about Bug Bounty, Web Security, CTF write-ups, Python tools and software development.',
