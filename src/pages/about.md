@@ -1,11 +1,11 @@
 ---
 layout: '~/layouts/MarkdownLayout.astro'
 title: About Me
-description: 'About Soufiane Hachimi (ryuk0x01) — penetration tester and CTF player focused on web, API and Active Directory security.'
+description: 'About Soufiane Hachimi (Ryuk0x01) — penetration tester and CTF player focused on web, API and Active Directory security.'
 ---
 
 
-Hello, I'm Soufiane Hachimi (ryuk0x01). I'm a Full Stack Software Development and Cybersecurity student. I'm also 23, a number I'll probably forget to update.
+Hello, I'm Soufiane Hachimi (Ryuk0x01). I'm a Full Stack Software Development and Cybersecurity student. I'm also 23, a number I'll probably forget to update.
 
 I live in Oujda, Morocco, where I spend a suspicious amount of time in front of a terminal. My main interests are web security, Active Directory and binary exploitation.
 

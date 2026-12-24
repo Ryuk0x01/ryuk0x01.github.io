@@ -1,6 +1,6 @@
-# ryuk0x01
+# Ryuk0x01
 
-Personal site of **Soufiane Hachimi (ryuk0x01)** — portfolio and CTF write-ups.
+Personal site of **Soufiane Hachimi (Ryuk0x01)** — portfolio and CTF write-ups.
 
 Built with [Astro](https://astro.build/) and the [MultiTerm](https://github.com/stelcodes/multiterm-astro) theme (MIT License, see `LICENSE.txt`).
 
